@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Việc làm{% endblock %}
+{% block content %}
+<section class="jobs-search-hero">
+  <div class="container">
+    <div class="jobs-search-shell">
+      <div>
+        <div class="badge green">Tìm việc làm</div>
+        <h1 class="page-title">Khám phá việc làm theo cách nổi bật hơn</h1>
+        <p class="card-subtitle">Bổ sung thanh tìm kiếm lớn, tìm theo tên công việc hoặc tên công ty và vẫn giữ đầy đủ bộ lọc.</p>
+      </div>
+
+      <form method="get" class="jobs-search-form-top">
+        <div class="search-mode-switch compact">
+          <label><input type="radio" name="search_mode" value="title" {% if search_mode == 'title' %}checked{% endif %}> Tên việc làm</label>
+          <label><input type="radio" name="search_mode" value="company" {% if search_mode == 'company' %}checked{% endif %}> Tên công ty</label>
+          <label><input type="radio" name="search_mode" value="all" {% if search_mode == 'all' %}checked{% endif %}> Cả hai</label>
+        </div>
+
+        <div class="search-hero-bar slim">
+          <div class="search-hero-field search-grow">
+            <span class="search-icon">⌕</span>
+            <input name="keyword" value="{{ request.args.get('keyword', '') }}" placeholder="Nhập vị trí, công ty, kỹ năng...">
+          </div>
+          <div class="search-hero-field">
+            <span class="search-icon">⌖</span>
+            <input name="location" value="{{ request.args.get('location', '') }}" placeholder="Địa điểm">
+          </div>
+          <button class="btn btn-search-hero" type="submit">Tìm kiếm</button>
+        </div>
+
+        <div class="quick-keywords compact">
+          <span>Gợi ý nhanh:</span>
+          {% for item in quick_keywords %}
+            <a href="{{ url_for('main.jobs', keyword=item, search_mode='all') }}">{{ item }}</a>
+          {% endfor %}
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 22px;">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Danh sách việc làm</h2>
+        <p class="card-subtitle">Kết quả được sắp xếp rõ hơn, khu lọc tách riêng để trang nhìn bớt đơn điệu.</p>
+      </div>
+      <div class="badge blue">{{ total }} kết quả</div>
+    </div>
+
+    <form method="get" class="card filter-panel-topcv">
+      <input type="hidden" name="keyword" value="{{ request.args.get('keyword', '') }}">
+      <input type="hidden" name="location" value="{{ request.args.get('location', '') }}">
+      <input type="hidden" name="search_mode" value="{{ search_mode }}">
+
+      <div class="filter-panel-head">
+        <h3>Bộ lọc nâng cao</h3>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('main.jobs') }}">Đặt lại</a>
+      </div>
+
+      <div class="filter-grid-topcv">
+        <div class="form-group">
+          <label>Danh mục</label>
+          <select name="category_id">
+            <option value="">Tất cả</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}" {% if request.args.get('category_id') == category.id|string %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Mức lương tối thiểu</label>
+          <input name="salary" value="{{ request.args.get('salary', '') }}" type="number" placeholder="Ví dụ: 10000000">
+        </div>
+
+        <div class="form-group">
+          <label>Hình thức</label>
+          <select name="job_type">
+            <option value="">Tất cả</option>
+            {% for item in ['Full-time','Part-time','Remote','Hybrid','Internship'] %}
+            <option value="{{ item }}" {% if request.args.get('job_type') == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Kinh nghiệm</label>
+          <select name="experience">
+            <option value="">Tất cả</option>
+            {% for item in ['Intern','Fresher','Junior','Middle','Senior'] %}
+            <option value="{{ item }}" {% if request.args.get('experience') == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Sắp xếp</label>
+          <select name="sort">
+            <option value="newest" {% if request.args.get('sort', 'newest') == 'newest' %}selected{% endif %}>Mới nhất</option>
+            <option value="salary_desc" {% if request.args.get('sort') == 'salary_desc' %}selected{% endif %}>Lương cao đến thấp</option>
+            <option value="salary_asc" {% if request.args.get('sort') == 'salary_asc' %}selected{% endif %}>Lương thấp đến cao</option>
+          </select>
+        </div>
+
+        <div class="actions" style="align-self:end;">
+          <button type="submit">Áp dụng bộ lọc</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="job-list-topcv">
+      {% for job in jobs %}
+      <div class="job-list-card-topcv">
+        <div class="job-list-logo">{{ job.employer.company_name[:1].upper() }}</div>
+        <div class="job-list-body">
+          <div class="actions" style="justify-content:space-between; margin-bottom:10px;">
+            <div class="job-meta">
+              <span class="meta-pill">{{ job.category.name }}</span>
+              <span class="meta-pill">{{ job.job_type }}</span>
+            </div>
+            <span class="badge {% if job.is_featured %}green{% else %}blue{% endif %}">{% if job.is_featured %}Tin nổi bật{% else %}{{ job.experience_level or 'Không yêu cầu' }}{% endif %}</span>
+          </div>
+          <h3><a href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+          <div class="job-meta job-meta-spacious">
+            <span class="meta-pill">{{ job.employer.company_name }}</span>
+            <span class="meta-pill">{{ job.location }}</span>
+            <span class="meta-pill">{{ salary_label(job) }}</span>
+            {% if job.experience_level %}<span class="meta-pill">{{ job.experience_level }}</span>{% endif %}
+          </div>
+          <p class="small">{{ job.description[:220] }}{% if job.description|length > 220 %}...{% endif %}</p>
+          <div class="actions">
+            <a class="btn" href="{{ url_for('main.job_detail', job_id=job.id) }}">Xem chi tiết</a>
+            <a class="btn btn-outline" href="{{ url_for('main.company_detail', employer_id=job.employer.id) }}">Xem công ty</a>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="card empty-state">Chưa tìm thấy tin tuyển dụng phù hợp.</div>
+      {% endfor %}
+    </div>
+    {% include 'partials/pagination.html' %}
+  </div>
+</section>
+{% endblock %}

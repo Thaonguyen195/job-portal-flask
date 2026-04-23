@@ -1,0 +1,62 @@
+{% extends 'role_layout.html' %}
+{% block title %}CV của tôi{% endblock %}
+{% block role_content %}
+<section class="section">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Quản lý CV</h1>
+        <p class="card-subtitle">Tải CV lên hệ thống, cập nhật thông tin và xem dữ liệu đã đọc từ tệp CV.</p>
+      </div>
+      <a class="btn" href="{{ url_for('candidate.create_cv') }}">Thêm CV mới</a>
+    </div>
+
+    <div class="grid">
+      {% for cv in cvs %}
+      <div class="card">
+        <div class="page-head">
+          <div>
+            <h3>{{ cv.title }}</h3>
+            <p class="small">Tải lên ngày {{ cv.created_at.strftime('%d/%m/%Y') }}</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-outline btn-sm" href="{{ url_for('main.uploaded_file', filename=cv.file_path) }}">Xem file</a>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('candidate.cv_extraction_detail', cv_id=cv.id) }}">Thông tin từ CV</a>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('candidate.edit_cv', cv_id=cv.id) }}">Chỉnh sửa</a>
+            <form method="post" action="{{ url_for('candidate.delete_cv', cv_id=cv.id) }}" onsubmit="return confirm('Bạn có chắc muốn xóa CV này?')">
+              <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="muted-card">
+            <strong>Kỹ năng chính</strong>
+            <p class="small">{{ cv.skills or 'Chưa cập nhật' }}</p>
+            <strong>Kinh nghiệm</strong>
+            <p class="small">{{ cv.experience_summary or 'Chưa cập nhật' }}</p>
+            <strong>Học vấn</strong>
+            <p class="small">{{ cv.education_summary or 'Chưa cập nhật' }}</p>
+          </div>
+          <div class="muted-card">
+            <strong>Thông tin đã đọc</strong>
+            {% if cv.extraction %}
+              <p class="small">Họ tên: {{ cv.extraction.extracted_name or 'Chưa có' }}</p>
+              <p class="small">Email: {{ cv.extraction.extracted_email or 'Chưa có' }}</p>
+              <p class="small">SĐT: {{ cv.extraction.extracted_phone or 'Chưa có' }}</p>
+              <p class="small">Kỹ năng: {{ cv.extraction.extracted_skills or 'Chưa có' }}</p>
+            {% else %}
+              <p class="small">Chưa có thông tin đọc từ CV.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="card empty-state">Bạn chưa có CV nào. Hãy thêm CV đầu tiên.</div>
+      {% endfor %}
+    </div>
+
+    {% include 'partials/pagination.html' %}
+  </div>
+</section>
+{% endblock %}

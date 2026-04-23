@@ -1,0 +1,57 @@
+{% extends 'role_layout.html' %}
+{% block title %}Kết quả tuyển dụng{% endblock %}
+{% block role_content %}
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Kết quả tuyển dụng</h1>
+        <p class="card-subtitle">Theo dõi tiến độ xử lý hồ sơ theo từng vị trí tuyển dụng.</p>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Tổng hồ sơ</div><div class="kpi-value">{{ summary.total }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Đạt vòng tiếp theo</div><div class="kpi-value">{{ summary.shortlisted }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Mời phỏng vấn</div><div class="kpi-value">{{ summary.interview }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Tuyển thành công</div><div class="kpi-value">{{ summary.accepted }}</div></div>
+    </div>
+
+    <div class="card table-card" style="margin-top:20px;">
+      <div class="table-top">
+        <h3 style="margin:0;">Hiệu quả theo từng tin tuyển dụng</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vị trí</th>
+              <th>Tổng hồ sơ</th>
+              <th>Đang xem xét</th>
+              <th>Vòng tiếp theo</th>
+              <th>Phỏng vấn</th>
+              <th>Đạt</th>
+              <th>Không phù hợp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td><a href="{{ url_for('employer.job_detail', job_id=row.job.id) }}"><strong>{{ row.job.title }}</strong></a><div class="small">{{ row.job.location }}</div></td>
+              <td>{{ row.total }}</td>
+              <td>{{ row.reviewing }}</td>
+              <td>{{ row.shortlisted }}</td>
+              <td>{{ row.interview }}</td>
+              <td>{{ row.accepted }}</td>
+              <td>{{ row.rejected }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="empty-state">Chưa có dữ liệu tuyển dụng.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

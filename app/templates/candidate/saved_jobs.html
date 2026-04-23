@@ -1,0 +1,5 @@
+{% extends 'role_layout.html' %}
+{% block title %}Tin đã lưu{% endblock %}
+{% block role_content %}
+<section class="section"><div class="container"><div class="page-head"><div><h1 class="page-title">Công việc đã lưu</h1><p class="card-subtitle">Danh sách việc làm bạn quan tâm để xem lại hoặc ứng tuyển sau.</p></div></div><div class="grid">{% for item in saved_jobs %}<div class="card job-card"><h3>{{ item.job.title }}</h3><div class="job-meta"><span class="meta-pill">{{ item.job.employer.company_name }}</span><span class="meta-pill">{{ item.job.location }}</span><span class="meta-pill">{{ salary_label(item.job) }}</span></div><p class="small">Lưu ngày {{ item.saved_at.strftime('%d/%m/%Y') }}</p><div class="actions"><a class="btn btn-outline" href="{{ url_for('main.job_detail', job_id=item.job.id) }}">Xem chi tiết</a><form method="post" action="{{ url_for('main.save_job', job_id=item.job.id) }}"><button type="submit" class="btn btn-danger btn-sm">Bỏ lưu</button></form></div></div>{% else %}<div class="card empty-state">Bạn chưa lưu công việc nào.</div>{% endfor %}</div>{% include 'partials/pagination.html' %}</div></section>
+{% endblock %}

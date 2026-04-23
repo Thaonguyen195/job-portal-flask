@@ -1,0 +1,5 @@
+{% extends 'role_layout.html' %}
+{% block title %}Theo dõi hồ sơ ứng tuyển{% endblock %}
+{% block role_content %}
+<section class="section"><div class="container"><div class="page-head"><div><h1 class="page-title">Theo dõi hồ sơ ứng tuyển</h1><p class="card-subtitle">Theo dõi các hồ sơ đã nộp trên toàn website.</p></div></div><div class="card table-card"><div class="table-wrap"><table><thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Trạng thái</th><th>Điểm hồ sơ</th></tr></thead><tbody>{% for item in applications %}<tr><td>{{ item.candidate.user.full_name }}</td><td>{{ item.job.title }}</td><td>{{ item.job.employer.company_name }}</td><td><span class="badge {{ application_status_badge(item.status.value) }}">{{ application_status_label(item.status.value) }}</span></td><td>{{ item.match_score }}%</td></tr>{% endfor %}</tbody></table></div></div>{% include 'partials/pagination.html' %}</div></section>
+{% endblock %}

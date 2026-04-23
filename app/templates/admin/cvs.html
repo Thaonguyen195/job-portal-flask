@@ -1,0 +1,57 @@
+{% extends 'role_layout.html' %}
+{% block title %}Dữ liệu CV{% endblock %}
+{% block role_content %}
+<section class="section">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Dữ liệu CV</h1>
+        <p class="card-subtitle">Theo dõi tệp CV, dữ liệu đọc được và các thông tin ứng viên đã gửi lên hệ thống.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      {% for cv in cvs %}
+      <div class="card">
+        <div class="page-head">
+          <div>
+            <h3>{{ cv.title }}</h3>
+            <p class="small">{{ cv.candidate.user.full_name }}</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('main.uploaded_file', filename=cv.file_path) }}">Xem file</a>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="muted-card">
+            <strong>Kỹ năng khai báo</strong>
+            <p class="small">{{ cv.skills or 'Chưa cập nhật' }}</p>
+            <strong>Tóm tắt kinh nghiệm</strong>
+            <p class="small">{{ cv.experience_summary or 'Chưa cập nhật' }}</p>
+            <strong>Tóm tắt học vấn</strong>
+            <p class="small">{{ cv.education_summary or 'Chưa cập nhật' }}</p>
+          </div>
+
+          <div class="muted-card">
+            <strong>Dữ liệu đọc từ CV</strong>
+            {% if cv.extraction %}
+              <p class="small">Họ tên: {{ cv.extraction.extracted_name or 'Chưa có' }}</p>
+              <p class="small">Email: {{ cv.extraction.extracted_email or 'Chưa có' }}</p>
+              <p class="small">SĐT: {{ cv.extraction.extracted_phone or 'Chưa có' }}</p>
+              <p class="small">Kỹ năng: {{ cv.extraction.extracted_skills or 'Chưa có' }}</p>
+              <p class="small">Học vấn: {{ cv.extraction.extracted_education or 'Chưa có' }}</p>
+              <p class="small">Kinh nghiệm: {{ cv.extraction.extracted_experience or 'Chưa có' }}</p>
+            {% else %}
+              <p class="small">Chưa có dữ liệu đọc từ CV.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="card empty-state">Chưa có CV nào.</div>
+      {% endfor %}
+    </div>
+
+    {% include 'partials/pagination.html' %}
+  </div>
+</section>
+{% endblock %}

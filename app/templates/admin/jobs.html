@@ -1,0 +1,70 @@
+{% extends 'role_layout.html' %}
+{% block title %}Quản lý tin tuyển dụng{% endblock %}
+{% block role_content %}
+<section class="section">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Quản lý tin tuyển dụng</h1>
+        <p class="card-subtitle">Duyệt tin, ẩn tin vi phạm, đánh dấu nổi bật và xóa tin không hợp lệ.</p>
+      </div>
+    </div>
+
+    <form class="card filter-bar" method="get">
+      <div class="form-group"><label>Từ khóa</label><input name="keyword" value="{{ request.args.get('keyword','') }}"></div>
+      <div class="form-group"><label>Doanh nghiệp</label><select name="employer_id"><option value="">Tất cả</option>{% for employer in employers %}<option value="{{ employer.id }}" {% if request.args.get('employer_id') == employer.id|string %}selected{% endif %}>{{ employer.company_name }}</option>{% endfor %}</select></div>
+      <div class="form-group"><label>Trạng thái</label><select name="status"><option value="">Tất cả</option>{% for item in JobStatus %}<option value="{{ item.value }}" {% if request.args.get('status') == item.value %}selected{% endif %}>{{ job_status_label(item.value) }}</option>{% endfor %}</select></div>
+      <div class="actions"><button type="submit">Lọc</button><a class="btn btn-outline" href="{{ url_for('admin.jobs') }}">Đặt lại</a></div>
+    </form>
+
+    <div class="grid" style="margin-top:20px;">
+      {% for job in jobs %}
+      <div class="card">
+        <div class="page-head">
+          <div>
+            <h3>{{ job.title }}</h3>
+            <p class="small">{{ job.employer.company_name }} • {{ job.location }}</p>
+          </div>
+          <div class="actions">
+            {% if job.is_featured %}<span class="badge green">Nổi bật</span>{% endif %}
+            <span class="badge {{ job_status_badge(job.status.value) }}">{{ job_status_label(job.status.value) }}</span>
+          </div>
+        </div>
+
+        <form method="post" action="{{ url_for('admin.change_job_status', job_id=job.id) }}" class="form-grid">
+          <div class="form-group">
+            <label>Trạng thái quản trị</label>
+            <select name="status">
+              {% for item in JobStatus %}
+              <option value="{{ item.value }}" {% if job.status == item %}selected{% endif %}>{{ job_status_label(item.value) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group span-2">
+            <label>Ghi chú quản trị</label>
+            <input name="admin_note" value="{{ job.admin_note or '' }}">
+          </div>
+          <div class="actions span-2">
+            <button type="submit">Lưu trạng thái</button>
+            <a class="btn btn-outline" href="{{ url_for('main.job_detail', job_id=job.id) }}">Xem tin</a>
+          </div>
+        </form>
+
+        <div class="actions" style="margin-top:12px;">
+          <form method="post" action="{{ url_for('admin.toggle_featured_job', job_id=job.id) }}">
+            <button type="submit" class="btn btn-outline btn-sm">{% if job.is_featured %}Bỏ nổi bật{% else %}Đánh dấu nổi bật{% endif %}</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.delete_job', job_id=job.id) }}" onsubmit="return confirm('Bạn có chắc muốn xóa tin tuyển dụng này?')">
+            <button type="submit" class="btn btn-danger btn-sm">Xóa tin</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <div class="card empty-state">Chưa có tin tuyển dụng nào.</div>
+      {% endfor %}
+    </div>
+
+    {% include 'partials/pagination.html' %}
+  </div>
+</section>
+{% endblock %}

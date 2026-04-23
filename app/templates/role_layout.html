@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="section role-section">
+  <div class="container role-shell">
+    <aside class="role-sidebar">
+      {% if current_user.role.value == 'CANDIDATE' %}
+        <div class="side-head">
+          <div class="avatar-big">{{ current_user.full_name[:1].upper() }}</div>
+          <div>
+            <strong>Trang ứng viên</strong>
+            <div class="small">{{ current_user.full_name }}</div>
+          </div>
+        </div>
+        <nav class="side-menu">
+          <a class="side-link {% if request.endpoint == 'candidate.dashboard' %}active{% endif %}" href="{{ url_for('candidate.dashboard') }}">Tổng quan</a>
+          <a class="side-link {% if request.endpoint == 'candidate.profile' %}active{% endif %}" href="{{ url_for('candidate.profile') }}">Hồ sơ cá nhân</a>
+          <a class="side-link {% if request.endpoint in ['candidate.cvs','candidate.create_cv','candidate.edit_cv'] %}active{% endif %}" href="{{ url_for('candidate.cvs') }}">Quản lý CV</a>
+          <a class="side-link {% if request.endpoint in ['candidate.applications','candidate.application_detail'] %}active{% endif %}" href="{{ url_for('candidate.applications') }}">Lịch sử ứng tuyển</a>
+          <a class="side-link {% if request.endpoint == 'candidate.saved_jobs' %}active{% endif %}" href="{{ url_for('candidate.saved_jobs') }}">Việc làm đã lưu</a>
+          <a class="side-link {% if request.endpoint == 'main.recommendations' %}active{% endif %}" href="{{ url_for('main.recommendations') }}">Việc làm dành cho bạn</a>
+          <a class="side-link {% if request.endpoint == 'candidate.notifications' %}active{% endif %}" href="{{ url_for('candidate.notifications') }}">Thông báo {% if unread_notification_count %}<span class="side-count">{{ unread_notification_count }}</span>{% endif %}</a>
+        </nav>
+      {% elif current_user.role.value == 'EMPLOYER' %}
+        <div class="side-head">
+          <div class="avatar-big">{{ current_user.full_name[:1].upper() }}</div>
+          <div>
+            <strong>Trang tuyển dụng</strong>
+            <div class="small">{{ current_user.full_name }}</div>
+          </div>
+        </div>
+        <nav class="side-menu">
+          <a class="side-link {% if request.endpoint == 'employer.dashboard' %}active{% endif %}" href="{{ url_for('employer.dashboard') }}">Tổng quan</a>
+          <a class="side-link {% if request.endpoint == 'employer.profile' %}active{% endif %}" href="{{ url_for('employer.profile') }}">Hồ sơ doanh nghiệp</a>
+          <a class="side-link {% if request.endpoint in ['employer.jobs','employer.create_job','employer.edit_job','employer.job_detail'] %}active{% endif %}" href="{{ url_for('employer.jobs') }}">Quản lý tin tuyển dụng</a>
+          <a class="side-link {% if request.endpoint in ['employer.applications','employer.application_detail'] %}active{% endif %}" href="{{ url_for('employer.applications') }}">Hồ sơ ứng tuyển</a>
+          <a class="side-link {% if request.endpoint in ['employer.candidates','employer.candidate_detail','employer.ai_candidates'] %}active{% endif %}" href="{{ url_for('employer.candidates') }}">Ứng viên</a>
+          <a class="side-link {% if request.endpoint == 'employer.results' %}active{% endif %}" href="{{ url_for('employer.results') }}">Kết quả tuyển dụng</a>
+        </nav>
+      {% elif current_user.role.value == 'ADMIN' %}
+        <div class="side-head">
+          <div class="avatar-big">{{ current_user.full_name[:1].upper() }}</div>
+          <div>
+            <strong>Trang quản trị</strong>
+            <div class="small">{{ current_user.full_name }}</div>
+          </div>
+        </div>
+        <nav class="side-menu">
+          <a class="side-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">Tổng quan</a>
+          <a class="side-link {% if request.endpoint in ['admin.users','admin.user_detail'] %}active{% endif %}" href="{{ url_for('admin.users') }}">Người dùng</a>
+          <a class="side-link {% if request.endpoint == 'admin.candidates' %}active{% endif %}" href="{{ url_for('admin.candidates') }}">Ứng viên</a>
+          <a class="side-link {% if request.endpoint == 'admin.employers' %}active{% endif %}" href="{{ url_for('admin.employers') }}">Nhà tuyển dụng</a>
+          <a class="side-link {% if request.endpoint == 'admin.jobs' %}active{% endif %}" href="{{ url_for('admin.jobs') }}">Quản lý tin tuyển dụng</a>
+          <a class="side-link {% if request.endpoint == 'admin.categories' %}active{% endif %}" href="{{ url_for('admin.categories') }}">Danh mục</a>
+          <a class="side-link {% if request.endpoint == 'admin.skills' %}active{% endif %}" href="{{ url_for('admin.skills') }}">Kỹ năng</a>
+          <a class="side-link {% if request.endpoint == 'admin.applications' %}active{% endif %}" href="{{ url_for('admin.applications') }}">Hồ sơ ứng tuyển</a>
+          <a class="side-link {% if request.endpoint == 'admin.cvs' %}active{% endif %}" href="{{ url_for('admin.cvs') }}">CV</a>
+          <a class="side-link {% if request.endpoint == 'admin.activities' %}active{% endif %}" href="{{ url_for('admin.activities') }}">Hoạt động</a>
+          <a class="side-link {% if request.endpoint == 'admin.content' %}active{% endif %}" href="{{ url_for('admin.content') }}">Nội dung website</a>
+        </nav>
+      {% endif %}
+    </aside>
+    <div class="role-main">
+      {% block role_content %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

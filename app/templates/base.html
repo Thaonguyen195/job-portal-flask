@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CareerHub{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand-wrap" href="{{ url_for('main.home') }}">
+        <div class="brand-logo">TC</div>
+        <div class="brand-title">
+          <span class="brand">CareerHub</span>
+          <span class="brand-sub">Việc làm rõ ràng, tuyển dụng hiệu quả</span>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a class="nav-link {% if request.endpoint == 'main.home' %}active{% endif %}" href="{{ url_for('main.home') }}">Trang chủ</a>
+        <a class="nav-link {% if request.endpoint in ['main.jobs', 'main.job_detail', 'main.company_detail', 'main.recommendations'] %}active{% endif %}" href="{{ url_for('main.jobs') }}">Việc làm</a>
+
+        {% if current_user and current_user.role.value == 'CANDIDATE' %}
+          <a class="nav-link" href="{{ url_for('candidate.dashboard') }}">Trang ứng viên</a>
+        {% elif current_user and current_user.role.value == 'EMPLOYER' %}
+          <a class="nav-link" href="{{ url_for('employer.dashboard') }}">Trang tuyển dụng</a>
+        {% elif current_user and current_user.role.value == 'ADMIN' %}
+          <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Trang quản trị</a>
+        {% endif %}
+
+        {% if current_user %}
+          <div class="nav-user">
+            <div class="avatar-mini">{{ current_user.full_name[:1].upper() }}</div>
+            <div>
+              <div class="small" style="line-height:1.2;">{{ role_label(current_user.role.value) }}</div>
+              <strong>{{ current_user.full_name }}</strong>
+            </div>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('auth.logout') }}">Đăng xuất</a>
+          </div>
+        {% else %}
+          <a class="nav-link" href="{{ url_for('auth.login') }}">Đăng nhập</a>
+          <a class="btn btn-sm" href="{{ url_for('auth.register') }}">Đăng ký</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <div class="flash-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer container">
+    <div class="footer-note">
+      CareerHub là website tuyển dụng dành cho ứng viên và doanh nghiệp.
+    </div>
+  </footer>
+</body>
+</html>

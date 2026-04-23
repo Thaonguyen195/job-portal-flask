@@ -1,0 +1,5 @@
+{% extends 'role_layout.html' %}
+{% block title %}Quản lý kỹ năng{% endblock %}
+{% block role_content %}
+<section class="section"><div class="container grid grid-2"><div class="card"><h1 class="page-title">Thêm kỹ năng</h1><form method="post" class="form-grid"><div class="form-group span-2"><label>Tên kỹ năng</label><input name="name" required></div><div class="actions span-2"><button type="submit">Thêm kỹ năng</button></div></form></div><div class="card"><h2 class="section-title">Danh sách kỹ năng</h2>{% for item in skills %}<div class="muted-card" style="margin-bottom:12px;"><form method="post" action="{{ url_for('admin.edit_skill', skill_id=item.id) }}" class="actions"><input name="name" value="{{ item.name }}"><button type="submit" class="btn btn-outline btn-sm">Lưu</button></form><form method="post" action="{{ url_for('admin.delete_skill', skill_id=item.id) }}" onsubmit="return confirm('Xóa kỹ năng này?')" style="margin-top:10px;"><button type="submit" class="btn btn-danger btn-sm">Xóa</button></form></div>{% else %}<div class="empty-state">Chưa có kỹ năng nào.</div>{% endfor %}{% include 'partials/pagination.html' %}</div></div></section>
+{% endblock %}

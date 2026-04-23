@@ -1,0 +1,5 @@
+{% extends 'role_layout.html' %}
+{% block title %}Danh sách nhà tuyển dụng{% endblock %}
+{% block role_content %}
+<section class="section"><div class="container"><div class="page-head"><div><h1 class="page-title">Danh sách nhà tuyển dụng</h1><p class="card-subtitle">Quản lý doanh nghiệp, xác thực hồ sơ công ty và theo dõi trạng thái hoạt động.</p></div></div><div class="card table-card"><div class="table-wrap"><table><thead><tr><th>Công ty</th><th>Email</th><th>Người đại diện</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{% for employer in employers %}<tr><td>{{ employer.company_name }}</td><td>{{ employer.company_email }}</td><td>{{ employer.user.full_name }}</td><td>{% if employer.is_verified %}Đã xác thực{% else %}Chờ duyệt{% endif %}</td><td><form method="post" action="{{ url_for('admin.verify_employer', employer_id=employer.id) }}"><button type="submit" class="btn btn-sm">{% if employer.is_verified %}Bỏ xác thực{% else %}Xác thực{% endif %}</button></form></td></tr>{% endfor %}</tbody></table></div></div>{% include 'partials/pagination.html' %}</div></section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'role_layout.html' %}
+{% block title %}Hồ sơ ứng viên{% endblock %}
+{% block role_content %}
+<section class="section">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Hồ sơ ứng viên</h1>
+        <p class="card-subtitle">Cập nhật thông tin cá nhân, định hướng nghề nghiệp, kỹ năng và mật khẩu đăng nhập.</p>
+      </div>
+    </div>
+
+    <form method="post" class="card form-grid">
+      <div class="form-group"><label>Họ và tên</label><input name="full_name" value="{{ profile.user.full_name or '' }}"></div>
+      <div class="form-group"><label>Email</label><input name="email" value="{{ profile.user.email or '' }}"></div>
+      <div class="form-group"><label>Số điện thoại</label><input name="phone" value="{{ profile.user.phone or '' }}"></div>
+      <div class="form-group"><label>Ngày sinh</label><input type="date" name="birthday" value="{{ profile.birthday.strftime('%Y-%m-%d') if profile.birthday else '' }}"></div>
+      <div class="form-group"><label>Giới tính</label><select name="gender"><option value="">Chọn</option><option value="Nam" {% if profile.gender=='Nam' %}selected{% endif %}>Nam</option><option value="Nữ" {% if profile.gender=='Nữ' %}selected{% endif %}>Nữ</option><option value="Khác" {% if profile.gender=='Khác' %}selected{% endif %}>Khác</option></select></div>
+      <div class="form-group"><label>Địa chỉ</label><input name="address" value="{{ profile.address or '' }}"></div>
+      <div class="form-group span-2"><label>Tiêu đề nghề nghiệp</label><input name="headline" value="{{ profile.headline or '' }}" placeholder="Ví dụ: Backend Developer | Python | Flask"></div>
+      <div class="form-group"><label>Vị trí mong muốn</label><input name="desired_position" value="{{ profile.desired_position or '' }}"></div>
+      <div class="form-group"><label>Địa điểm mong muốn</label><input name="preferred_location" value="{{ profile.preferred_location or '' }}"></div>
+      <div class="form-group"><label>Hình thức làm việc</label><select name="preferred_job_type"><option value="">Chọn</option>{% for item in job_types %}<option value="{{ item }}" {% if profile.preferred_job_type==item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+      <div class="form-group"><label>Mức lương kỳ vọng</label><input type="number" name="expected_salary_min" value="{{ profile.expected_salary_min or '' }}"></div>
+      <div class="form-group span-2"><label>Kỹ năng</label><input name="skills" value="{{ profile.skills | map(attribute='name') | join(', ') }}" placeholder="Ví dụ: Python, Flask, MySQL, Docker"></div>
+      <div class="form-group span-2"><label>Mục tiêu nghề nghiệp</label><textarea name="career_objective">{{ profile.career_objective or '' }}</textarea></div>
+      <div class="form-group span-2"><label>Kinh nghiệm</label><textarea name="experience">{{ profile.experience or '' }}</textarea></div>
+      <div class="form-group span-2"><label>Học vấn</label><textarea name="education">{{ profile.education or '' }}</textarea></div>
+      <div class="form-group"><label>Mật khẩu mới</label><input type="password" name="new_password" placeholder="Để trống nếu không đổi"></div>
+      <div class="form-group"><label>Xác nhận mật khẩu mới</label><input type="password" name="confirm_password" placeholder="Nhập lại mật khẩu mới"></div>
+      <div class="actions span-2"><button type="submit">Lưu hồ sơ</button><a class="btn btn-outline" href="{{ url_for('candidate.dashboard') }}">Quay lại</a></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

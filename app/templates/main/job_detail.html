@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container grid grid-2">
+    <div class="card">
+      <div class="actions" style="justify-content:space-between;"><span class="badge green">{{ job.category.name }}</span><span class="badge {{ job_status_badge(job.status.value) }}">{{ job_status_label(job.status.value) }}</span></div>
+      <h1 class="page-title" style="margin-top:12px;">{{ job.title }}</h1>
+      <div class="job-meta"><span class="meta-pill">{{ job.employer.company_name }}</span><span class="meta-pill">{{ job.location }}</span><span class="meta-pill">{{ salary_label(job) }}</span><span class="meta-pill">Hạn nộp: {{ job.deadline.strftime('%d/%m/%Y') }}</span></div>
+      <div class="divider"></div>
+      <h3>Mô tả công việc</h3>
+      <div class="description-box">{{ job.description }}</div>
+      <div class="divider"></div>
+      <h3>Yêu cầu ứng viên</h3>
+      <div class="description-box">{{ job.requirement }}</div>
+      {% if job.admin_note %}<div class="divider"></div><div class="inline-note">Ghi chú quản trị: {{ job.admin_note }}</div>{% endif %}
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Thông tin chung</h3>
+        <div class="stat-list">
+          <div class="stat-tile"><span class="small">Hình thức</span><strong>{{ job.job_type }}</strong></div>
+          <div class="stat-tile"><span class="small">Kinh nghiệm</span><strong>{{ job.experience_level or 'Không yêu cầu' }}</strong></div>
+          <div class="stat-tile"><span class="small">Số lượng</span><strong>{{ job.quantity }}</strong></div>
+          <div class="stat-tile"><span class="small">Địa điểm</span><strong>{{ job.location }}</strong></div>
+        </div>
+        <div class="actions" style="margin-top:16px;">
+          {% if current_user and current_user.role.value == 'CANDIDATE' %}
+            <a class="btn" href="{{ url_for('candidate.apply', job_id=job.id) }}">Nộp hồ sơ</a>
+            <form method="post" action="{{ url_for('main.save_job', job_id=job.id) }}"><button type="submit" class="btn btn-outline">{% if saved %}Bỏ lưu{% else %}Lưu tin{% endif %}</button></form>
+          {% else %}
+            <a class="btn" href="{{ url_for('auth.login', next=url_for('candidate.apply', job_id=job.id)) }}">Đăng nhập để ứng tuyển</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card">
+        <h3>Về doanh nghiệp</h3>
+        <p><strong>{{ job.employer.company_name }}</strong></p>
+        <p class="small">{{ job.employer.company_description }}</p>
+        <a class="btn btn-outline" href="{{ url_for('main.company_detail', employer_id=job.employer.id) }}">Xem hồ sơ công ty</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% if similar_jobs %}
+<section class="section" style="padding-top:0;">
+  <div class="container"><h2 class="section-title">Việc làm liên quan</h2><div class="grid grid-3">{% for item in similar_jobs %}<div class="card job-card"><h3>{{ item.title }}</h3><div class="job-meta"><span class="meta-pill">{{ item.employer.company_name }}</span><span class="meta-pill">{{ item.location }}</span></div><a class="btn btn-outline" href="{{ url_for('main.job_detail', job_id=item.id) }}">Xem chi tiết</a></div>{% endfor %}</div></div>
+</section>
+{% endif %}
+{% endblock %}

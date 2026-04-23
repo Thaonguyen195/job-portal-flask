@@ -1,0 +1,57 @@
+{% extends 'role_layout.html' %}
+{% block title %}Thông tin từ CV{% endblock %}
+{% block role_content %}
+<section class="section">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Thông tin đã đọc từ CV</h1>
+        <p class="card-subtitle">Kiểm tra lại dữ liệu hệ thống đọc được từ tệp CV trước khi cập nhật hồ sơ.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-outline" href="{{ url_for('candidate.cvs') }}">Quay lại danh sách CV</a>
+        <a class="btn btn-outline" href="{{ url_for('main.uploaded_file', filename=cv.file_path) }}">Xem file gốc</a>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>{{ cv.title }}</h3>
+        <p class="small">Tải lên ngày {{ cv.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+        <div class="kv-list">
+          <div><strong>Họ tên</strong><span>{{ cv.extraction.extracted_name or 'Chưa đọc được' }}</span></div>
+          <div><strong>Email</strong><span>{{ cv.extraction.extracted_email or 'Chưa đọc được' }}</span></div>
+          <div><strong>Số điện thoại</strong><span>{{ cv.extraction.extracted_phone or 'Chưa đọc được' }}</span></div>
+          <div><strong>Kỹ năng</strong><span>{{ cv.extraction.extracted_skills or 'Chưa đọc được' }}</span></div>
+        </div>
+        <form method="post" action="{{ url_for('candidate.apply_extraction', cv_id=cv.id) }}" style="margin-top:16px;">
+          <button type="submit">Cập nhật hồ sơ từ CV</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Tóm tắt nội dung</h3>
+        <div class="section-stack">
+          <div>
+            <strong>Mục tiêu nghề nghiệp</strong>
+            <p class="small">{{ cv.extraction.extracted_objective or 'Chưa đọc được' }}</p>
+          </div>
+          <div>
+            <strong>Học vấn</strong>
+            <pre class="plain-pre">{{ cv.extraction.extracted_education or 'Chưa đọc được' }}</pre>
+          </div>
+          <div>
+            <strong>Kinh nghiệm</strong>
+            <pre class="plain-pre">{{ cv.extraction.extracted_experience or 'Chưa đọc được' }}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h3>Nội dung đọc được từ tệp</h3>
+      <pre class="plain-pre">{{ cv.extraction.raw_text or 'Chưa đọc được nội dung từ tệp CV.' }}</pre>
+    </div>
+  </div>
+</section>
+{% endblock %}

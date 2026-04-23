@@ -1,0 +1,5 @@
+{% extends 'role_layout.html' %}
+{% block title %}Nhật ký hoạt động{% endblock %}
+{% block role_content %}
+<section class="section"><div class="container"><div class="page-head"><div><h1 class="page-title">Nhật ký hoạt động</h1><p class="card-subtitle">Lịch sử thao tác của người dùng và quản trị viên.</p></div></div><div class="card table-card"><div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Đối tượng</th><th>Mô tả</th></tr></thead><tbody>{% for item in activities %}<tr><td>{{ item.created_at.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ item.actor.full_name if item.actor else 'Website' }}</td><td>{{ item.action }}</td><td>{{ item.target_type }}</td><td>{{ item.description }}</td></tr>{% endfor %}</tbody></table></div></div>{% include 'partials/pagination.html' %}</div></section>
+{% endblock %}

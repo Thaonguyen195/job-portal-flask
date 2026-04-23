@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+<section class="hero hero-topcv">
+  <div class="container hero-top-wrap">
+    <div class="hero-spotlight">
+      <div class="badge green">Nền tảng việc làm hiện đại</div>
+      <h1>{{ site_content.get('home.hero_title', 'Tìm việc làm nhanh, đúng nhu cầu và nổi bật hơn mỗi ngày.') }}</h1>
+      <p>{{ site_content.get('home.hero_subtitle', 'Tìm kiếm theo vị trí, công ty, địa điểm và lọc nhanh giống trải nghiệm các trang tuyển dụng hiện đại.') }}</p>
+
+      <div class="hero-metrics">
+        <div class="metric-item">
+          <strong>{{ open_jobs_count }}</strong>
+          <span>Việc làm đang tuyển</span>
+        </div>
+        <div class="metric-item">
+          <strong>{{ verified_company_count }}</strong>
+          <span>Doanh nghiệp xác thực</span>
+        </div>
+        <div class="metric-item">
+          <strong>{{ categories|length }}</strong>
+          <span>Danh mục nổi bật</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-panel-topcv">
+      <div class="search-panel-head">
+        <h3>Tìm việc làm nhanh</h3>
+        <p>Thiết kế lại theo kiểu nổi bật hơn, tập trung vào thanh tìm kiếm lớn và gợi ý nhanh.</p>
+      </div>
+
+      <form action="{{ url_for('main.jobs') }}" method="get" class="search-stack">
+        <div class="search-mode-switch">
+          <label><input type="radio" name="search_mode" value="title" checked> Tên việc làm</label>
+          <label><input type="radio" name="search_mode" value="company"> Tên công ty</label>
+          <label><input type="radio" name="search_mode" value="all"> Cả hai</label>
+        </div>
+
+        <div class="search-hero-bar">
+          <div class="search-hero-field search-grow">
+            <span class="search-icon">⌕</span>
+            <input name="keyword" placeholder="Nhập vị trí tuyển dụng, tên công ty hoặc kỹ năng...">
+          </div>
+          <div class="search-hero-field">
+            <span class="search-icon">⌖</span>
+            <input name="location" placeholder="Địa điểm làm việc">
+          </div>
+          <button class="btn btn-search-hero" type="submit">Tìm kiếm</button>
+        </div>
+
+        <div class="quick-keywords">
+          <span>Từ khóa nổi bật:</span>
+          {% for item in quick_keywords %}
+            <a href="{{ url_for('main.jobs', keyword=item, search_mode='all') }}">{{ item }}</a>
+          {% endfor %}
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section home-category-section">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Danh mục việc làm nổi bật</h2>
+        <p class="card-subtitle">Nhóm danh mục được hiển thị theo kiểu thẻ lớn để trang chủ bớt trống và nhìn hiện đại hơn.</p>
+      </div>
+      <a class="btn btn-outline" href="{{ url_for('main.jobs') }}">Xem toàn bộ việc làm</a>
+    </div>
+
+    <div class="category-showcase-grid">
+      {% for category in category_cards %}
+      <a class="category-showcase-card" href="{{ url_for('main.jobs', category_id=category.id) }}">
+        <div class="category-showcase-top">
+          <span class="category-icon">{{ category.name[:1].upper() }}</span>
+          <span class="badge green">{{ category.job_count }} việc làm</span>
+        </div>
+        <h3>{{ category.name }}</h3>
+        <p>{{ category.description or 'Khám phá các vị trí phù hợp trong danh mục này với bộ lọc nhanh và giao diện trực quan hơn.' }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if featured_jobs %}
+<section class="section section-soft">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Việc làm nổi bật hôm nay</h2>
+        <p class="card-subtitle">Tin tuyển dụng ưu tiên hiển thị trước, giống kiểu khối nổi bật ở các trang tuyển dụng lớn.</p>
+      </div>
+      <a class="btn btn-outline" href="{{ url_for('main.jobs', sort='newest') }}">Xem thêm</a>
+    </div>
+
+    <div class="featured-job-list">
+      {% for job in featured_jobs %}
+      <div class="featured-job-item">
+        <div class="featured-job-main">
+          <div class="featured-job-company-mark">{{ job.employer.company_name[:1].upper() }}</div>
+          <div>
+            <div class="actions" style="margin-bottom: 8px;">
+              <span class="badge green">Nổi bật</span>
+              <span class="badge blue">{{ job.category.name }}</span>
+            </div>
+            <h3><a href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ job.title }}</a></h3>
+            <div class="job-meta">
+              <span class="meta-pill">{{ job.employer.company_name }}</span>
+              <span class="meta-pill">{{ job.location }}</span>
+              <span class="meta-pill">{{ salary_label(job) }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="featured-job-actions">
+          <a class="btn" href="{{ url_for('main.job_detail', job_id=job.id) }}">Xem chi tiết</a>
+          <a class="btn btn-outline" href="{{ url_for('main.company_detail', employer_id=job.employer.id) }}">Công ty</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if recommended_jobs %}
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Gợi ý việc làm dành cho bạn</h2>
+        <p class="card-subtitle">Dựa trên hồ sơ và CV đã tải lên, hệ thống ưu tiên hiển thị các vị trí khớp hơn.</p>
+      </div>
+      <a class="btn btn-outline" href="{{ url_for('main.recommendations') }}">Xem tất cả</a>
+    </div>
+    <div class="grid grid-3">
+      {% for rec in recommended_jobs %}
+      <div class="card job-card">
+        <div class="actions" style="justify-content:space-between;">
+          <span class="badge green">{{ rec.job.category.name }}</span>
+          <span class="badge blue">Khớp {{ rec.match_score }}%</span>
+        </div>
+        <h3>{{ rec.job.title }}</h3>
+        <div class="job-meta">
+          <span class="meta-pill">{{ rec.job.employer.company_name }}</span>
+          <span class="meta-pill">{{ rec.job.location }}</span>
+          <span class="meta-pill">{{ salary_label(rec.job) }}</span>
+        </div>
+        <div class="recommend-reason">{{ rec.reason }}</div>
+        <a class="btn" href="{{ url_for('main.job_detail', job_id=rec.job.id) }}">Xem chi tiết</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if featured_companies %}
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Doanh nghiệp nổi bật</h2>
+        <p class="card-subtitle">Khối công ty giúp trang chủ đầy hơn và tạo cảm giác giống cổng việc làm thực tế.</p>
+      </div>
+    </div>
+
+    <div class="company-spotlight-grid">
+      {% for company in featured_companies %}
+      <a class="company-spotlight-card" href="{{ url_for('main.company_detail', employer_id=company.id) }}">
+        <div class="company-spotlight-logo">{{ company.company_name[:1].upper() }}</div>
+        <div>
+          <h3>{{ company.company_name }}</h3>
+          <p>{{ company.company_address or 'Đang cập nhật địa chỉ doanh nghiệp' }}</p>
+          <div class="actions">
+            {% if company.is_verified %}<span class="badge green">Đã xác thực</span>{% endif %}
+            <span class="badge blue">{{ company.job_posts|length }} tin tuyển dụng</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">Việc làm mới cập nhật</h2>
+        <p class="card-subtitle">Danh sách mới nhất vẫn giữ lại nhưng được trình bày gọn và sáng hơn.</p>
+      </div>
+      <a class="btn btn-outline" href="{{ url_for('main.jobs') }}">Xem toàn bộ</a>
+    </div>
+
+    <div class="grid grid-3">
+      {% for job in latest_jobs %}
+      <div class="card job-card home-job-card">
+        <div class="actions" style="justify-content:space-between;">
+          <span class="badge blue">{{ job.category.name }}</span>
+          <span class="badge {% if job.is_featured %}green{% else %}gray{% endif %}">{% if job.is_featured %}Ưu tiên{% else %}{{ job.experience_level or 'Mới' }}{% endif %}</span>
+        </div>
+        <h3>{{ job.title }}</h3>
+        <div class="job-meta">
+          <span class="meta-pill">{{ job.employer.company_name }}</span>
+          <span class="meta-pill">{{ job.location }}</span>
+          <span class="meta-pill">{{ salary_label(job) }}</span>
+        </div>
+        <p class="small">{{ job.description[:150] }}{% if job.description|length > 150 %}...{% endif %}</p>
+        <div class="actions">
+          <a class="btn" href="{{ url_for('main.job_detail', job_id=job.id) }}">Xem chi tiết</a>
+          <a class="btn btn-outline" href="{{ url_for('main.company_detail', employer_id=job.employer.id) }}">Xem công ty</a>
+        </div>
+      </div>
+      {% else %}
+      <div class="card empty-state">Hiện chưa có vị trí phù hợp để hiển thị.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

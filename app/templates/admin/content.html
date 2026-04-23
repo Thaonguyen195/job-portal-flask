@@ -1,0 +1,5 @@
+{% extends 'role_layout.html' %}
+{% block title %}Nội dung website{% endblock %}
+{% block role_content %}
+<section class="section"><div class="container"><div class="page-head"><div><h1 class="page-title">Nội dung trang chủ</h1><p class="card-subtitle">Cập nhật các đoạn nội dung đang hiển thị trên trang chủ.</p></div></div><form method="post" class="card form-grid">{% for item in items %}<div class="form-group span-2"><label>{{ item.title }}</label><textarea name="{{ item.key }}">{{ item.value }}</textarea></div>{% endfor %}<div class="actions span-2"><button type="submit">Lưu nội dung</button></div></form></div></section>
+{% endblock %}

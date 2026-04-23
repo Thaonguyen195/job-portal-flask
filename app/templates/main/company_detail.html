@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ employer.company_name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container grid grid-2">
+    <div class="card">
+      <h1 class="page-title">{{ employer.company_name }}</h1>
+      <p class="small">{{ employer.company_description }}</p>
+      <div class="stat-list">
+        <div class="stat-tile"><span class="small">Email</span><strong>{{ employer.company_email }}</strong></div>
+        <div class="stat-tile"><span class="small">Điện thoại</span><strong>{{ employer.company_phone or 'Đang cập nhật' }}</strong></div>
+        <div class="stat-tile"><span class="small">Địa chỉ</span><strong>{{ employer.company_address or 'Đang cập nhật' }}</strong></div>
+        <div class="stat-tile"><span class="small">Website</span><strong>{{ employer.website or 'Đang cập nhật' }}</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Việc làm đang tuyển</h3>
+      {% for job in jobs %}
+      <div class="muted-card" style="margin-bottom:12px;"><strong>{{ job.title }}</strong><div class="small">{{ job.location }} • {{ salary_label(job) }}</div><div class="actions" style="margin-top:10px;"><a class="btn btn-outline btn-sm" href="{{ url_for('main.job_detail', job_id=job.id) }}">Xem chi tiết</a></div></div>
+      {% else %}
+      <div class="empty-state">Doanh nghiệp chưa có tin tuyển dụng đang mở.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'role_layout.html' %}
+{% block title %}Kho ứng viên{% endblock %}
+{% block role_content %}
+<section class="section"><div class="container"><div class="page-head"><div><h1 class="page-title">Kho ứng viên</h1><p class="card-subtitle">Theo dõi hồ sơ ứng viên, kỹ năng và tiến độ hoàn thiện hồ sơ.</p></div></div><div class="grid">{% for candidate in candidates %}<div class="card"><h3>{{ candidate.user.full_name }}</h3><div class="job-meta"><span class="meta-pill">{{ candidate.user.email }}</span><span class="meta-pill">{{ candidate.desired_position or 'Chưa cập nhật vị trí' }}</span></div><p class="small">{{ candidate.career_objective or 'Chưa cập nhật mục tiêu nghề nghiệp.' }}</p><div class="actions">{% for skill in candidate.skills[:6] %}<span class="badge green">{{ skill.name }}</span>{% endfor %}</div></div>{% else %}<div class="card empty-state">Chưa có ứng viên nào.</div>{% endfor %}</div>{% include 'partials/pagination.html' %}</div></section>
+{% endblock %}

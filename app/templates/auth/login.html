@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Đăng nhập{% endblock %}
+{% block content %}
+<section class="section auth-shell">
+  <div class="container auth-grid">
+    <div class="auth-cover">
+      <h1>Đăng nhập để tiếp tục</h1>
+      <p>Ứng viên có thể quản lý hồ sơ và theo dõi ứng tuyển. Nhà tuyển dụng quản lý tin tuyển dụng và hồ sơ ứng viên. Quản trị viên quản lý dữ liệu và nội dung website.</p>
+      <div class="info-list">
+        <div class="info-item"><div class="info-dot">1</div><div>Ứng viên: hồ sơ cá nhân, CV, ứng tuyển, thông báo.</div></div>
+        <div class="info-item"><div class="info-dot">2</div><div>Nhà tuyển dụng: đăng tin, xem hồ sơ ứng tuyển, theo dõi kết quả tuyển dụng.</div></div>
+        <div class="info-item"><div class="info-dot">3</div><div>Quản trị viên: quản lý người dùng, doanh nghiệp, danh mục, kỹ năng và nội dung website.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Đăng nhập</h2>
+      <form method="post" class="form-grid">
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+        <input type="hidden" name="captcha_original" value="{{ captcha_question }}">
+        <div class="form-group span-2"><label>Email</label><input name="email" type="email" value="{{ login_email or '' }}" required></div>
+        <div class="form-group span-2"><label>Mật khẩu</label><input name="password" type="password" required></div>
+        <div class="form-group span-2">
+          <label>CAPTCHA xác minh</label>
+          <div class="captcha-box">
+            <div class="captcha-question">{{ captcha_question }}</div>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('auth.login', next=request.args.get('next', ''), refresh_captcha=1) }}">Đổi mã</a>
+          </div>
+          <input name="captcha_answer" type="text" placeholder="Nhập đúng chuỗi ký tự bên trên" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <div class="form-help">Nhập lại đúng chuỗi ký tự CAPTCHA để xác minh đăng nhập. Hệ thống không phân biệt chữ hoa hay chữ thường.</div>
+        </div>
+        <div class="actions span-2"><button type="submit">Đăng nhập</button><a class="btn btn-outline" href="{{ url_for('auth.register') }}">Tạo tài khoản mới</a></div>
+      </form>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
